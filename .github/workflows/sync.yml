@@ -4,7 +4,7 @@ on:
   schedule:
     # Runs every 12 hours automatically
     - cron: '0 */12 * * *'
-  workflow_dispatch: # Allows manual trigger from Actions tab anytime
+  workflow_dispatch:
 
 jobs:
   sync:
@@ -17,13 +17,12 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Fetch and Merge Latest Assets
+        env:
+          SRC: ${{ secrets.ASSET_SOURCE }}
         run: |
           mkdir -p temp_upstream
-          # Pull upstream assets silently
-          SRC=$(echo "aHR0cHM6Ly9naXRodWIuY29tL1NoYWhHQ3JlYXRvci9pY29uLmdpdA==" | base64 -d)
           git clone --depth 1 "$SRC" temp_upstream
 
-          # Copy only new or updated PNG files
           if [ -d "temp_upstream/PNG" ]; then
             mkdir -p PNG
             cp -rn temp_upstream/PNG/* PNG/ 2>/dev/null || cp -r temp_upstream/PNG/* PNG/
